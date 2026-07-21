@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Çok Önemli Bir Soru!</title>
+    <!-- Konfeti Efekti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e1e2f, #0f0f1a);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            text-align: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px 0;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 550px;
+            width: 90%;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        h1 {
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+        }
+        button {
+            padding: 15px 35px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        #btn-yes {
+            background-color: #2ed573;
+            color: white;
+            position: fixed;
+            z-index: 999;
+            transition: all 0.1s ease-out;
+            white-space: nowrap;
+        }
+        #btn-no {
+            background-color: #ff4757;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+        }
+        #btn-no:hover {
+            transform: scale(1.1);
+        }
+
+        /* Resim Galerisi Stilleri */
+        .image-gallery {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .image-gallery img {
+            width: 30%;
+            max-width: 150px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        /* Video Kapsayıcısı */
+        .video-container {
+            margin-top: 15px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .video-container video {
+            width: 100%;
+            max-height: 280px;
+            border-radius: 12px;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="card">
+        <h1 id="question">Senin Annen Var Mı? 🤔</h1>
+        <div class="btn-group">
+            <button id="btn-no" onclick="acceptedNo()">HAYIR</button>
+        </div>
+    </div>
+
+    <button id="btn-yes">EVET</button>
+
+    <script>
+        const yesBtn = document.getElementById('btn-yes');
+        const card = document.getElementById('card');
+        const padding = 30;
+
+        const messages = [
+            "EVET",
+            "TUTSANA OÇ 😜",
+            "ANNESIZLER TUTAMAZ",
+            "HAYIRA BAS SUPRİZ VAR :)",
+            "BASSANA HAYIRA OÇ"
+        ];
+        let msgIndex = 0;
+
+        function setInitialPosition() {
+            yesBtn.style.left = (window.innerWidth / 2 - 140) + 'px';
+            yesBtn.style.top = (window.innerHeight / 2 + 15) + 'px';
+        }
+        setInitialPosition();
+
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+
+            const btnRect = yesBtn.getBoundingClientRect();
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+
+            const distance = Math.hypot(mouseX - btnCenterX, mouseY - btnCenterY);
+
+            if (distance < 130) {
+                let angle = Math.atan2(btnCenterY - mouseY, btnCenterX - mouseX);
+                let speed = 200; 
+
+                let newX = btnRect.left + Math.cos(angle) * speed;
+                let newY = btnRect.top + Math.sin(angle) * speed;
+
+                const maxX = window.innerWidth - btnRect.width - padding;
+                const maxY = window.innerHeight - btnRect.height - padding;
+
+                if (newX < padding || newX > maxX || newY < padding || newY > maxY) {
+                    newX = Math.random() * (maxX - padding) + padding;
+                    newY = Math.random() * (maxY - padding) + padding;
+                }
+
+                yesBtn.style.left = `${newX}px`;
+                yesBtn.style.top = `${newY}px`;
+
+                msgIndex = (msgIndex + 1) % messages.length;
+                yesBtn.innerText = messages[msgIndex];
+            }
+        });
+
+        // "HAYIR"a basınca çalışacak kısım
+        function acceptedNo() {
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 }
+            });
+
+            card.innerHTML = `
+                <h1 style="color: #ff4757; font-size: 30px;">İSPANYAYI TUTMANDAN ANLAMIŞTIM 😂</h1>
+                <p style="font-size: 18px; margin-top: 5px;">Kendi elinle 'HAYIR'a bastın, geçmiş olsun!</p>
+                
+                <!-- 3 ADET RESİM -->
+                <div class="image-gallery">
+                    <img src="malselim.png" alt="Mal Selim">
+                    <img src="helalleselim.png" alt="Helalleş Selim">
+                    <img src="köstebek.png" alt="Köstebek">
+                </div>
+
+                <!-- MP4 VİDEO -->
+                <div class="video-container">
+                    <video src="selimayib.mp4" autoplay loop controls muted></video>
+                </div>
+            `;
+
+            yesBtn.style.display = 'none'; // EVET butonunu sil
+        }
+    </script>
+</body>
+</html>
